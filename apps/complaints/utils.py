@@ -68,7 +68,7 @@ def verify_file_integrity(file_path, expected_md5=None, expected_sha256=None):
 
     with open(file_path, 'rb') as f:
         actual_md5, actual_sha256 = calculate_hash(type('MockFile', (), {
-            'chunks': lambda: [f.read()],
+            'chunks': lambda self: [f.read()],
             'read': f.read
         })())
 
