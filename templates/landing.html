@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Secure Cyber Crime Reporting Portal</h1>
+                <p class="lead mb-4">Report cyber crimes anonymously and track their investigation progress in real-time. Your safety and privacy are our top priorities.</p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'register' %}" class="btn btn-light btn-lg px-4 py-2 fw-semibold">
+                        <i class="bi bi-plus-circle me-2"></i>Report a Crime
+                    </a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Track Complaint
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center mt-4 mt-lg-0">
+                <div class="hero-icon">
+                    <i class="bi bi-shield-check display-1 text-white opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold text-dark mb-3">Why Choose Our Portal?</h2>
+                <p class="lead text-muted">We provide a secure, confidential, and efficient way to report cyber crimes</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-lock-fill text-primary display-4"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Anonymous Reporting</h5>
+                        <p class="card-text text-muted">Report cyber crimes without revealing your identity. Your privacy is protected.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-graph-up text-success display-4"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Real-time Tracking</h5>
+                        <p class="card-text text-muted">Monitor the progress of your complaint with detailed status updates.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-people-fill text-info display-4"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Expert Investigation</h5>
+                        <p class="card-text text-muted">Professional investigators handle your case with expertise and care.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Cyber Crime Types Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold text-dark mb-3">Types of Cyber Crimes We Handle</h2>
+                <p class="lead text-muted">We investigate all major categories of cyber crimes</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="crime-icon mb-3">
+                            <i class="bi bi-envelope-exclamation text-danger display-4"></i>
+                        </div>
+                        <h6 class="card-title fw-bold text-danger">Phishing</h6>
+                        <p class="card-text text-muted small">Fraudulent attempts to obtain sensitive information through deceptive emails or websites.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="crime-icon mb-3">
+                            <i class="bi bi-cash text-warning display-4"></i>
+                        </div>
+                        <h6 class="card-title fw-bold text-warning">Online Fraud</h6>
+                        <p class="card-text text-muted small">Financial scams, deceptive practices, and fraudulent online transactions.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="crime-icon mb-3">
+                            <i class="bi bi-key text-dark display-4"></i>
+                        </div>
+                        <h6 class="card-title fw-bold text-dark">Account Hacking</h6>
+                        <p class="card-text text-muted small">Unauthorized access to accounts, password breaches, and identity theft.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="crime-icon mb-3">
+                            <i class="bi bi-exclamation-triangle text-secondary display-4"></i>
+                        </div>
+                        <h6 class="card-title fw-bold text-secondary">Cyber Harassment</h6>
+                        <p class="card-text text-muted small">Online bullying, threats, stalking, and other forms of digital harassment.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="stat-number display-4 fw-bold mb-2">24/7</div>
+                <p class="mb-0">Available Support</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stat-number display-4 fw-bold mb-2">100%</div>
+                <p class="mb-0">Confidential</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stat-number display-4 fw-bold mb-2">Fast</div>
+                <p class="mb-0">Response Time</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h3 class="fw-bold mb-3">Ready to Report a Cyber Crime?</h3>
+                <p class="lead text-muted mb-4">Join thousands of users who have successfully reported cyber crimes through our secure platform.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5 py-3 fw-semibold">
+                    <i class="bi bi-arrow-right me-2"></i>Get Started Now
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Custom gradient background */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Hover effects for cards */
+.hover-card {
+    transition: all 0.3s ease;
+}
+
+.hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+}
+
+/* Feature icons */
+.feature-icon, .crime-icon {
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+.hover-card:hover .feature-icon,
+.hover-card:hover .crime-icon {
+    opacity: 1;
+}
+
+/* Hero icon */
+.hero-icon {
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Statistics */
+.stat-number {
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Login - Cyber Crime Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="content-container text-center">
+                <div class="mb-4">
+                    <i class="bi bi-shield-check display-4 text-primary mb-3"></i>
+                    <h2 class="fw-bold">Welcome Back</h2>
+                    <p class="text-muted">Sign in to access your cyber crime reports</p>
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Login Failed:</strong> Please check your credentials and try again.
+                </div>
+                {% endif %}
+
+                <form method="post" class="text-start">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">
+                            <i class="bi bi-person me-1"></i>Username
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ form.username.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">
+                            <i class="bi bi-lock me-1"></i>Password
+                        </label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ form.password.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 mb-3 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                    </button>
+                </form>
+
+                <div class="text-center">
+                    <p class="mb-2">Don't have an account?</p>
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-plus me-1"></i>Create Account
+                    </a>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="text-center text-muted small">
+                    <i class="bi bi-shield-lock me-1"></i>
+                    Your information is secure and confidential
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.content-container {
+    max-width: 400px;
+    margin: 2rem auto;
+}
+</style>
+
+{% endblock %}

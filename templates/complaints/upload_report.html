@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Upload Forensic Report for {{ complaint.case_id }}</h3>
+<h5>{{ complaint.title }}</h5>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary">Upload Report</button>
+  <a href="{% url 'complaint_detail' complaint.case_id %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

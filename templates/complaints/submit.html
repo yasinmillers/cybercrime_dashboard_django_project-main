@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}Submit Complaint - Cyber Crime Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold text-dark mb-2">
+                    <i class="bi bi-plus-circle-fill me-3 text-primary"></i>
+                    Submit Cyber Crime Complaint
+                </h1>
+                <p class="lead text-muted mb-0">Report a cyber crime incident securely and confidentially</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{% url 'my_complaints' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-list-check me-1"></i>View My Complaints
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="content-container">
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Please correct the errors below:</strong>
+                </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Personal Information -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi bi-person me-2 text-primary"></i>
+                                Personal Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.reporter_name.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="bi bi-person-fill me-1"></i>Full Name
+                                    </label>
+                                    {{ form.reporter_name }}
+                                    {% if form.reporter_name.errors %}
+                                        <div class="text-danger small mt-1">
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ form.reporter_name.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.reporter_contact.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="bi bi-telephone me-1"></i>Contact Information
+                                        {% if not user.is_authenticated %}<span class="text-danger">*</span>{% endif %}
+                                    </label>
+                                    {{ form.reporter_contact }}
+                                    {% if form.reporter_contact.errors %}
+                                        <div class="text-danger small mt-1">
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ form.reporter_contact.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text small">
+                                        {% if user.is_authenticated %}
+                                            Optional - your account email will be used if not provided
+                                        {% else %}
+                                            Required for anonymous reports
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Incident Details -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi bi-exclamation-triangle me-2 text-warning"></i>
+                                Incident Details
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.crime_type.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="bi bi-tag me-1"></i>Type of Crime *
+                                    </label>
+                                    {{ form.crime_type }}
+                                    {% if form.crime_type.errors %}
+                                        <div class="text-danger small mt-1">
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ form.crime_type.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.incident_datetime.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="bi bi-calendar-event me-1"></i>When did it happen?
+                                    </label>
+                                    {{ form.incident_datetime }}
+                                    {% if form.incident_datetime.errors %}
+                                        <div class="text-danger small mt-1">
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ form.incident_datetime.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">
+                                    <i class="bi bi-card-heading me-1"></i>Incident Title *
+                                </label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                    <div class="text-danger small mt-1">
+                                        <i class="bi bi-exclamation-circle me-1"></i>{{ form.title.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text small">Brief summary of the incident</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">
+                                    <i class="bi bi-textarea-resize me-1"></i>Detailed Description *
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="text-danger small mt-1">
+                                        <i class="bi bi-exclamation-circle me-1"></i>{{ form.description.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text small">Please provide as much detail as possible about what happened</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evidence -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi bi-file-earmark me-2 text-info"></i>
+                                Evidence & Supporting Files
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.evidence_type.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="bi bi-filetype-txt me-1"></i>Type of Evidence
+                                    </label>
+                                    {{ form.evidence_type }}
+                                    {% if form.evidence_type.errors %}
+                                        <div class="text-danger small mt-1">
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ form.evidence_type.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.evidence.id_for_label }}" class="form-label fw-semibold">
+                                        <i class="bi bi-upload me-1"></i>Upload File
+                                    </label>
+                                    {{ form.evidence }}
+                                    {% if form.evidence.errors %}
+                                        <div class="text-danger small mt-1">
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ form.evidence.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text small">Supported formats: Images, PDFs, documents (max 10MB)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-x-circle me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold">
+                            <i class="bi bi-send me-2"></i>Submit Complaint
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Info Alert -->
+                <div class="alert alert-info mt-4 border-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>What happens next?</strong> Your complaint will be reviewed by our investigators within 24-48 hours.
+                    You'll receive updates on the investigation progress.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    // expose whether user is authenticated
+    const USER_AUTHENTICATED = {{ user.is_authenticated|yesno:"true,false" }};
+
+    document.addEventListener('DOMContentLoaded', function(){
+        // Initialize flatpickr for incident datetime
+        try {
+            flatpickr('#id_incident_datetime', {
+                enableTime: true,
+                dateFormat: 'Y-m-d H:i',
+                altInput: true,
+                altFormat: 'F j, Y at H:i'
+            });
+        } catch(e) {
+            console.log('Flatpickr not available');
+        }
+
+        // Form validation
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e){
+            const contact = document.querySelector('#id_reporter_contact');
+            if(!USER_AUTHENTICATED && (!contact || !contact.value.trim())){
+                e.preventDefault();
+                alert('Please provide contact information or log in.');
+                contact && contact.focus();
+            }
+        });
+
+        // File upload preview
+        const fileInput = document.querySelector('#id_evidence');
+        const fileLabel = fileInput.nextElementSibling;
+        if (fileInput && fileLabel) {
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    fileLabel.textContent = `Selected: ${file.name}`;
+                }
+            });
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Cyber Crime Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="display-5 fw-bold text-dark mb-2">
+                    <i class="bi bi-bar-chart-line me-3 text-primary"></i>
+                    Cyber Crime Dashboard
+                </h1>
+                <p class="lead text-muted mb-0">Monitor cyber crime statistics and trends</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{% url 'submit_complaint' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i>Report New Crime
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm hover-card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-file-earmark-text display-4 text-primary"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-primary mb-2">{{ total }}</h2>
+                    <h5 class="card-title text-muted">Total Complaints</h5>
+                    <p class="card-text small text-muted">All reported cyber crimes</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm hover-card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-clock-history display-4 text-warning"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-warning mb-2">{{ pending }}</h2>
+                    <h5 class="card-title text-muted">Pending Investigation</h5>
+                    <p class="card-text small text-muted">Awaiting investigator review</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm hover-card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-check-circle-fill display-4 text-success"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-success mb-2">{{ resolved }}</h2>
+                    <h5 class="card-title text-muted">Resolved Cases</h5>
+                    <p class="card-text small text-muted">Successfully investigated</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="content-container">
+        <div class="row">
+            <div class="col-12">
+                <h3 class="fw-bold mb-4">
+                    <i class="bi bi-pie-chart me-2 text-primary"></i>
+                    Crime Type Distribution
+                </h3>
+                <div class="chart-container" style="position: relative; height: 400px;">
+                    <canvas id="crimeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="content-container">
+        <h4 class="fw-bold mb-3">
+            <i class="bi bi-lightning me-2 text-warning"></i>
+            Quick Actions
+        </h4>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'submit_complaint' %}" class="btn btn-primary w-100 py-3">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    <div class="fw-bold">Submit Complaint</div>
+                    <small>Report a new cyber crime</small>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'my_complaints' %}" class="btn btn-outline-primary w-100 py-3">
+                    <i class="bi bi-list-check me-2"></i>
+                    <div class="fw-bold">My Complaints</div>
+                    <small>View your submitted cases</small>
+                </a>
+            </div>
+            {% if user.is_superuser %}
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'review_list' %}" class="btn btn-outline-success w-100 py-3">
+                    <i class="bi bi-search me-2"></i>
+                    <div class="fw-bold">Investigator Panel</div>
+                    <small>Review and manage cases</small>
+                </a>
+            </div>
+            {% endif %}
+            <div class="col-md-6 col-lg-3">
+                <a href="#" class="btn btn-outline-info w-100 py-3" onclick="window.print()">
+                    <i class="bi bi-printer me-2"></i>
+                    <div class="fw-bold">Export Report</div>
+                    <small>Print dashboard summary</small>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const crimeData = [{% for c in crime_stats %}{type:"{{c.crime_type}}",total:{{c.total}}},{% endfor %}];
+
+    if (crimeData.length > 0) {
+        const labels = crimeData.map(c => c.type);
+        const values = crimeData.map(c => c.total);
+
+        const ctx = document.getElementById('crimeChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: [
+                        '#667eea', '#764ba2', '#f093fb', '#f5576c',
+                        '#4facfe', '#00f2fe', '#43e97b', '#38f9d7'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    } else {
+        document.getElementById('crimeChart').parentElement.innerHTML =
+            '<div class="text-center py-5"><i class="bi bi-bar-chart display-4 text-muted mb-3"></i><p class="text-muted">No data available yet</p></div>';
+    }
+});
+</script>
+
+<style>
+.stat-icon {
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+.hover-card:hover .stat-icon {
+    opacity: 1;
+}
+
+.chart-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+</style>
+
+{% endblock %}
