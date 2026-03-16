@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Investigation Report - Cyber Crime Portal{% endblock %}
+{% block page_title %}Investigation Progress Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-secondary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Investigation Progress Report</h5>
+                    <div>
+                        <a href="/reports/investigation/pdf/" class="btn btn-sm btn-light">
+                            <i class="bi bi-file-pdf me-1"></i>PDF
+                        </a>
+                        <a href="/reports/investigation/csv/" class="btn btn-sm btn-light">
+                            <i class="bi bi-file-earmark-spreadsheet me-1"></i>CSV
+                        </a>
+                        <a href="/reports/investigation/excel/" class="btn btn-sm btn-light">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Excel
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Summary Cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Total Cases</h6>
+                                    <h3 class="text-primary">{{ data.total_complaints }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Pending</h6>
+                                    <h3 class="text-warning">{{ data.pending }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Investigating</h6>
+                                    <h3 class="text-info">{{ data.investigating }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Resolved</h6>
+                                    <h3 class="text-success">{{ data.resolved }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Statistics -->
+                    <h6 class="mb-3"><strong>By Crime Type</strong></h6>
+                    <table class="table table-sm table-hover mb-4">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Crime Type</th>
+                                <th>Total</th>
+                                <th>Resolved</th>
+                                <th>Pending</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in data.by_crime_type %}
+                            <tr>
+                                <td><strong>{{ item.crime_type|title }}</strong></td>
+                                <td>{{ item.total }}</td>
+                                <td><span class="badge bg-success">{{ item.resolved }}</span></td>
+                                <td><span class="badge bg-warning">{{ item.pending }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <h6 class="mb-3"><strong>By Priority</strong></h6>
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Priority</th>
+                                <th>Total Cases</th>
+                                <th>Resolved</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in data.by_priority %}
+                            <tr>
+                                <td><strong>{{ item.priority|title }}</strong></td>
+                                <td>{{ item.total }}</td>
+                                <td><span class="badge bg-success">{{ item.resolved }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-secondary {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+    }
+</style>
+{% endblock %}

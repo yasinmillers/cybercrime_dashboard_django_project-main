@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Dashboard - Cyber Crime Portal{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -79,7 +80,8 @@
         </div>
     </div>
 
-    <!-- Daily Breakdown Chart -->
+    <!-- Daily Breakdown Chart (Admin/Analyst Only) -->
+    {% if user.is_superuser or user.role == 'investigator' %}
     <div class="content-container">
         <div class="row">
             <div class="col-12">
@@ -93,6 +95,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
     <!-- Quick Actions -->
     <div class="content-container">
@@ -189,78 +192,81 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Daily Complaints Chart
-    const dailyData = [{% for d in daily_stats %}{date:"{{d.date|date:'M d, Y'}}",total:{{d.total}}},{% endfor %}];
+    const dailyCanvas = document.getElementById('dailyChart');
+    if (dailyCanvas) {
+        const dailyData = [{% for d in daily_stats %}{date:"{{d.date|date:'M d, Y'}}",total:{{d.total}}},{% endfor %}];
 
-    if (dailyData.length > 0) {
-        const dailyLabels = dailyData.map(d => d.date);
-        const dailyValues = dailyData.map(d => d.total);
+        if (dailyData.length > 0) {
+            const dailyLabels = dailyData.map(d => d.date);
+            const dailyValues = dailyData.map(d => d.total);
 
-        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
-        new Chart(dailyCtx, {
-            type: 'line',
-            data: {
-                labels: dailyLabels,
-                datasets: [{
-                    label: 'Complaints Submitted',
-                    data: dailyValues,
-                    borderColor: '#43e97b',
-                    backgroundColor: 'rgba(67, 233, 123, 0.1)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4,
-                    pointBackgroundColor: '#43e97b',
-                    pointBorderColor: '#ffffff',
-                    pointBorderWidth: 2,
-                    pointRadius: 5,
-                    pointHoverRadius: 7
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: true,
-                        labels: {
-                            usePointStyle: true,
-                            padding: 20
+            const dailyCtx = dailyCanvas.getContext('2d');
+            new Chart(dailyCtx, {
+                type: 'line',
+                data: {
+                    labels: dailyLabels,
+                    datasets: [{
+                        label: 'Complaints Submitted',
+                        data: dailyValues,
+                        borderColor: '#43e97b',
+                        backgroundColor: 'rgba(67, 233, 123, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#43e97b',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 },
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Complaints: ' + context.parsed.y;
+                                }
+                            }
                         }
                     },
-                    tooltip: {
-                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                        padding: 12,
-                        titleFont: { size: 14 },
-                        bodyFont: { size: 13 },
-                        callbacks: {
-                            label: function(context) {
-                                return 'Complaints: ' + context.parsed.y;
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            },
+                            title: {
+                                display: true,
+                                text: 'Number of Complaints'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
                             }
                         }
                     }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 1
-                        },
-                        title: {
-                            display: true,
-                            text: 'Number of Complaints'
-                        }
-                    },
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Date'
-                        }
-                    }
                 }
-            }
-        });
-    } else {
-        document.getElementById('dailyChart').parentElement.innerHTML =
-            '<div class="text-center py-5"><i class="bi bi-graph-up display-4 text-muted mb-3"></i><p class="text-muted">No data available yet</p></div>';
+            });
+        } else {
+            dailyCanvas.parentElement.innerHTML =
+                '<div class="text-center py-5"><i class="bi bi-graph-up display-4 text-muted mb-3"></i><p class="text-muted">No data available yet</p></div>';
+        }
     }
 });
 </script>

@@ -3,17 +3,546 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Material UI CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <title>{% block title %}Cyber Crime Portal{% endblock %}</title>
     <style>
-        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        body:not(.authenticated) {
+            display: block;
             background-color: #f8f9fa;
         }
 
-        /* Custom gradient backgrounds */
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .sidebar-title {
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .sidebar-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 16px 0;
+        }
+
+        .nav-item {
+            margin: 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding-left: 24px;
+        }
+
+        .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.25);
+            color: white;
+            border-left: 4px solid white;
+            padding-left: 20px;
+        }
+
+        .nav-link i {
+            font-size: 20px;
+            min-width: 20px;
+        }
+
+        .nav-divider {
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.2);
+            margin: 12px 0;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+
+        .user-profile:hover {
+            transform: translateX(4px);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: white;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: capitalize;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .logout-btn {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.35);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Main Content */
+        .main-container {
+            flex: 1;
+            margin-left: 280px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-container.expanded {
+            margin-left: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-toggle {
+            border: none;
+            background: none;
+            font-size: 24px;
+            color: #333;
+            cursor: pointer;
+            display: none;
+            transition: color 0.3s ease;
+        }
+
+        .menu-toggle:hover {
+            color: #667eea;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 20px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .action-btn:hover {
+            color: #667eea;
+        }
+
+        .notification-badge {
+            position: absolute;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            top: 8px;
+            right: 2px;
+        }
+
+        .action-btn {
+            position: relative;
+        }
+
+        /* Notifications Panel */
+        .notifications-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notifications-panel.open {
+            transform: translateX(0);
+        }
+
+        .notifications-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .notifications-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .notifications-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .notifications-close:hover {
+            color: #333;
+        }
+
+        .notifications-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .notification-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .notification-item.unread {
+            background-color: #f0f5ff;
+            border-left: 4px solid #667eea;
+        }
+
+        .notification-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .notification-item-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .notification-item-time {
+            font-size: 12px;
+            color: #999;
+            white-space: nowrap;
+        }
+
+        .notification-item-message {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .notification-item-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .badge-message {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-status_update {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+
+        .badge-complaint_resolved {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .badge-new_complaint {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-evidence_uploaded {
+            background-color: #e0f2f1;
+            color: #00796b;
+        }
+
+        .badge-case_assigned {
+            background-color: #fce4ec;
+            color: #c2185b;
+        }
+
+        .badge-investigation_update {
+            background-color: #ede7f6;
+            color: #512da8;
+        }
+
+        .notifications-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        .notifications-empty i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: #ddd;
+        }
+
+        .notifications-footer {
+            padding: 12px 20px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .notifications-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .notifications-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Message Modal */
+        .message-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+        }
+
+        .message-modal.open {
+            display: flex;
+        }
+
+        .message-modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .message-modal-header {
+            margin-bottom: 20px;
+        }
+
+        .message-modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .message-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .message-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message-form textarea {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .message-form button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .message-form button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        main {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            height: calc(100vh - 64px);
+        }
+
+        /* Global Styles */
         .bg-gradient-primary {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
@@ -24,12 +553,6 @@
 
         .bg-gradient-success {
             background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-        }
-
-        /* Enhanced navbar */
-        .navbar-brand {
-            font-weight: 700;
-            font-size: 1.25rem;
         }
 
         /* Card hover effects */
@@ -117,90 +640,357 @@
         .status-pending { color: #ffc107; }
         .status-investigating { color: #17a2b8; }
         .status-resolved { color: #28a745; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: 100vh;
+            }
+
+            .main-container {
+                margin-left: 0;
+            }
+
+            .sidebar.collapsed {
+                transform: translateX(-100%);
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .page-title {
+                font-size: 18px;
+            }
+
+            main {
+                height: auto;
+            }
+        }
+
+        /* Hide sidebar for unauthenticated users */
+        body:not(.authenticated) .sidebar {
+            display: none;
+        }
+
+        body:not(.authenticated) .main-container {
+            margin-left: 0;
+        }
+
+        body:not(.authenticated) .topbar {
+            display: none;
+        }
+
+        body:not(.authenticated) main {
+            height: auto;
+            padding: 0;
+        }
+
+        /* Scrollbar styling */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
     </style>
 </head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary shadow">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="{% url 'dashboard' %}">
-                <i class="bi bi-shield-check me-2"></i>
-                Cyber Crime Portal
-            </a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    {% if user.is_authenticated %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'submit_complaint' %}">
-                                <i class="bi bi-plus-circle me-1"></i>Submit Complaint
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'my_complaints' %}">
-                                <i class="bi bi-list-check me-1"></i>My Complaints
-                            </a>
-                        </li>
-                        {% if user.is_superuser %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'review_list' %}">
-                                    <i class="bi bi-search me-1"></i>Investigator Panel
-                                </a>
-                            </li>
-                        {% endif %}
-                    {% endif %}
-                </ul>
-
-                <ul class="navbar-nav">
-                    {% if user.is_authenticated %}
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="bi bi-person-circle me-1"></i>{{ user.username }}
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{% url 'profile' %}">
-                                    <i class="bi bi-person me-1"></i>My Profile
-                                </a></li>
-                                {% if user.role == 'citizen' %}
-                                <li><a class="dropdown-item" href="{% url 'my_complaints' %}">
-                                    <i class="bi bi-list-ul me-1"></i>My Complaints
-                                </a></li>
-                                {% endif %}
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <form method="post" action="{% url 'logout' %}" class="d-inline">
-                                        {% csrf_token %}
-                                        <button type="submit" class="dropdown-item">
-                                            <i class="bi bi-box-arrow-right me-1"></i>Logout
-                                        </button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'login' %}">
-                                <i class="bi bi-box-arrow-in-right me-1"></i>Login
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn btn-outline-light ms-2" href="{% url 'register' %}">
-                                <i class="bi bi-person-plus me-1"></i>Register
-                            </a>
-                        </li>
-                    {% endif %}
-                </ul>
+<body {% if user.is_authenticated %}class="authenticated"{% endif %}>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <div>
+                <div class="sidebar-title">Crime Portal</div>
+                <div class="sidebar-subtitle">v1.0</div>
             </div>
         </div>
-    </nav>
 
-    <main class="{% if not user.is_authenticated %}bg-light{% endif %}">
-        {% block content %}{% endblock %}
-    </main>
+        <!-- Navigation Menu -->
+        <nav class="sidebar-nav">
+            {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'submit_complaint' %}active{% endif %}" href="{% url 'submit_complaint' %}">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Submit Complaint</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'my_complaints' %}active{% endif %}" href="{% url 'my_complaints' %}">
+                        <i class="bi bi-list-check"></i>
+                        <span>My Complaints</span>
+                    </a>
+                </li>
+
+                {% if user.is_superuser %}
+                    <div class="nav-divider"></div>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'review_list' %}active{% endif %}" href="{% url 'review_list' %}">
+                            <i class="bi bi-search"></i>
+                            <span>Review Cases</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'reports' %}">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                            <span>Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/">
+                            <i class="bi bi-gear"></i>
+                            <span>Admin Panel</span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <div class="nav-divider"></div>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'profile' %}">
+                        <i class="bi bi-person"></i>
+                        <span>Profile</span>
+                    </a>
+                </li>
+            {% endif %}
+        </nav>
+
+        <!-- User Profile Footer -->
+        {% if user.is_authenticated %}
+        <div class="sidebar-footer">
+            <a href="{% url 'profile' %}" class="user-profile">
+                <div class="user-avatar">
+                    {{ user.username|first|upper }}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">{{ user.username }}</div>
+                    <div class="user-role">{{ user.role }}</div>
+                </div>
+            </a>
+            <form method="post" action="{% url 'logout' %}" class="d-inline w-100">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </aside>
+
+    <!-- Main Container -->
+    <div class="main-container" id="mainContainer">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+            <div class="topbar-actions">
+                {% if user.is_authenticated %}
+                <button class="action-btn" id="notificationBell" onclick="toggleNotifications()" title="Notifications">
+                    <i class="bi bi-bell-fill"></i>
+                    <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                </button>
+                {% endif %}
+                <a href="{% url 'submit_complaint' %}" class="btn btn-primary btn-sm" style="display: {% if user.is_authenticated %}block{% else %}none{% endif %};">
+                    <i class="bi bi-plus-circle me-1"></i>Report Crime
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Notifications Panel -->
+    {% if user.is_authenticated %}
+    <div class="notifications-panel" id="notificationsPanel">
+        <div class="notifications-header">
+            <h3><i class="bi bi-bell-fill me-2"></i>Notifications</h3>
+            <button class="notifications-close" onclick="toggleNotifications()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="notifications-content" id="notificationsContent">
+            <div class="notifications-empty">
+                <i class="bi bi-inbox"></i>
+                <p>No notifications yet</p>
+            </div>
+        </div>
+        <div class="notifications-footer">
+            <a href="#">Mark all as read</a>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div class="message-modal" id="messageModal">
+        <div class="message-modal-content">
+            <button class="message-modal-close" onclick="closeMessageModal()">×</button>
+            <div class="message-modal-header">
+                <h3>Send Message to Analyst/Admin</h3>
+            </div>
+            <form class="message-form" id="messageForm">
+                {% csrf_token %}
+                <input type="hidden" id="complaintId" name="complaint_id" />
+                <textarea name="message" placeholder="Type your message here..." required></textarea>
+                <button type="submit">Send Message</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Notification Panel Management
+        function toggleNotifications() {
+            const panel = document.getElementById('notificationsPanel');
+            if (panel) {
+                panel.classList.toggle('open');
+                if (panel.classList.contains('open')) {
+                    loadNotifications();
+                }
+            }
+        }
+
+        function loadNotifications() {
+            fetch('/api/notifications/')
+                .then(response => response.json())
+                .then(data => {
+                    const content = document.getElementById('notificationsContent');
+                    const badge = document.getElementById('notificationBadge');
+                    
+                    // Update badge
+                    if (data.unread_count > 0) {
+                        badge.textContent = data.unread_count;
+                        badge.style.display = 'flex';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                    
+                    // Update notifications list
+                    if (data.notifications.length === 0) {
+                        content.innerHTML = '<div class="notifications-empty"><i class="bi bi-inbox"></i><p>No notifications yet</p></div>';
+                    } else {
+                        content.innerHTML = '';
+                        data.notifications.forEach(notif => {
+                            const notifEl = document.createElement('div');
+                            notifEl.className = 'notification-item' + (notif.is_read ? '' : ' unread');
+                            notifEl.innerHTML = `
+                                <div class="notification-item-header">
+                                    <div class="notification-item-title">${notif.subject}</div>
+                                    <div class="notification-item-time">${notif.created_at}</div>
+                                </div>
+                                <div class="notification-item-message">${notif.message}</div>
+                                <span class="notification-item-badge badge-${notif.type}">${notif.type.replace(/_/g, ' ')}</span>
+                            `;
+                            notifEl.onclick = () => markAsRead(notif.id);
+                            content.appendChild(notifEl);
+                        });
+                    }
+                })
+                .catch(error => console.error('Error loading notifications:', error));
+        }
+
+        function markAsRead(notificationId) {
+            fetch(`/api/notifications/${notificationId}/read/`, {method: 'POST'})
+                .then(() => loadNotifications())
+                .catch(error => console.error('Error marking as read:', error));
+        }
+
+        // Message Modal Management
+        function openMessageModal(complaintId) {
+            const modal = document.getElementById('messageModal');
+            document.getElementById('complaintId').value = complaintId;
+            modal.classList.add('open');
+        }
+
+        function closeMessageModal() {
+            const modal = document.getElementById('messageModal');
+            modal.classList.remove('open');
+            document.getElementById('messageForm').reset();
+        }
+
+        // Message Form Submission
+        document.getElementById('messageForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch('/api/send-message/', {method: 'POST', body: formData})
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Message sent successfully!');
+                        closeMessageModal();
+                        loadNotifications();
+                    } else {
+                        alert('Error sending message: ' + data.error);
+                    }
+                })
+                .catch(error => console.error('Error sending message:', error));
+        });
+
+        // Load notifications on page load
+        window.addEventListener('load', function() {
+            if (document.getElementById('notificationsPanel')) {
+                loadNotifications();
+                // Refresh notifications every 30 seconds
+                setInterval(loadNotifications, 30000);
+            }
+        });
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContainer = document.getElementById('mainContainer');
+            sidebar.classList.toggle('collapsed');
+            mainContainer.classList.toggle('expanded');
+        }
+
+        // Highlight active navigation item
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Close notifications panel when clicking outside
+        document.addEventListener('click', function(e) {
+            const panel = document.getElementById('notificationsPanel');
+            const bell = document.getElementById('notificationBell');
+            if (panel && !panel.contains(e.target) && !bell.contains(e.target)) {
+                if (panel.classList.contains('open')) {
+                    panel.classList.remove('open');
+                }
+            }
+        });
+    </script>
 </body>
 </html>

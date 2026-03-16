@@ -80,6 +80,34 @@ class StatusChange(models.Model):
         ordering = ['changed_at']
 
 
+class Notification(models.Model):
+    NOTIFICATION_TYPES = (
+        ('message', 'Message'),
+        ('status_update', 'Status Update'),
+        ('complaint_resolved', 'Complaint Resolved'),
+        ('new_complaint', 'New Complaint'),
+        ('evidence_uploaded', 'Evidence Uploaded'),
+        ('case_assigned', 'Case Assigned'),
+        ('investigation_update', 'Investigation Update'),
+        ('system', 'System'),
+    )
+    
+    complaint = models.ForeignKey(Complaint, on_delete=models.CASCADE, related_name='notifications', null=True, blank=True)
+    from_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_notifications')
+    to_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_notifications')
+    notification_type = models.CharField(max_length=20, choices=NOTIFICATION_TYPES, default='message')
+    subject = models.CharField(max_length=200)
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.subject} - {self.to_user.username}"
+
+
 class ForensicReport(models.Model):
     complaint = models.ForeignKey(Complaint, on_delete=models.CASCADE, related_name='forensic_reports')
     title = models.CharField(max_length=200)

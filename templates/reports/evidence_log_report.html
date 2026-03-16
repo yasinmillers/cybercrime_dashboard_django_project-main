@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Evidence Log - Cyber Crime Portal{% endblock %}
+{% block page_title %}Evidence Logs Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-tertiary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Evidence Logs Report</h5>
+                    <div>
+                        <a href="/reports/evidence/pdf/" class="btn btn-sm btn-light">
+                            <i class="bi bi-file-pdf me-1"></i>PDF
+                        </a>
+                        <a href="/reports/evidence/csv/" class="btn btn-sm btn-light">
+                            <i class="bi bi-file-earmark-spreadsheet me-1"></i>CSV
+                        </a>
+                        <a href="/reports/evidence/excel/" class="btn btn-sm btn-light">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Excel
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Evidence Summary -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Total Evidence Files</h6>
+                                    <h3 class="text-primary">{{ data|length }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Verified</h6>
+                                    <h3 class="text-success">
+                                        {% widthratio verified|length data|length 100 as verified_count %}
+                                        {{ verified|length }}
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Pending Verification</h6>
+                                    <h3 class="text-warning">
+                                        {% widthratio pending|length data|length 100 as pending_count %}
+                                        {{ pending|length }}
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Total Size</h6>
+                                    <h3 class="text-info">{{ total_size|filesizeformat }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evidence Details Table -->
+                    <h6 class="mb-3"><strong>Detailed Evidence Log</strong></h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Case ID</th>
+                                    <th>File Name</th>
+                                    <th>Type</th>
+                                    <th>MIME Type</th>
+                                    <th>Size</th>
+                                    <th>Uploaded</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in data %}
+                                <tr>
+                                    <td>
+                                        <code class="text-muted small">{{ item.case_id }}</code>
+                                    </td>
+                                    <td>{{ item.evidence_name|default:"N/A" }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ item.evidence_type|title }}</span>
+                                    </td>
+                                    <td><small>{{ item.evidence_mime_type|default:"unknown" }}</small></td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {% if item.evidence_size %}
+                                                {{ item.evidence_size|filesizeformat }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                    <td><small>{{ item.uploaded_at|default:"N/A"|date:"M d, Y" }}</small></td>
+                                    <td>
+                                        {% if item.evidence_verified %}
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Verified</span>
+                                        {% else %}
+                                            <span class="badge bg-warning"><i class="bi bi-clock me-1"></i>Pending</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        No evidence files recorded in the system.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-tertiary {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+    }
+</style>
+{% endblock %}

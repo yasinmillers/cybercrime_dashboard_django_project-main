@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Case Statistics - Cyber Crime Portal{% endblock %}
+{% block page_title %}Case Statistics Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-quaternary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Case Statistics Report</h5>
+                    <div>
+                        <a href="/reports/statistics/pdf/" class="btn btn-sm btn-light">
+                            <i class="bi bi-file-pdf me-1"></i>PDF
+                        </a>
+                        <a href="/reports/statistics/csv/" class="btn btn-sm btn-light">
+                            <i class="bi bi-file-earmark-spreadsheet me-1"></i>CSV
+                        </a>
+                        <a href="/reports/statistics/excel/" class="btn btn-sm btn-light">
+                            <i class="bi bi-file-earmark-excel me-1"></i>Excel
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Overall Statistics -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Total Cases</h6>
+                                    <h3 class="text-primary">{{ data.total_cases }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">With Evidence</h6>
+                                    <h3 class="text-success">{{ data.with_evidence }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light border-0">
+                                <div class="card-body text-center">
+                                    <h6 class="card-subtitle text-muted mb-2">Assigned Cases</h6>
+                                    <h3 class="text-info">{{ data.assigned_cases }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Breakdown -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="mb-3"><strong>By Status</strong></h6>
+                            <table class="table table-sm table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Status</th>
+                                        <th class="text-end">Count</th>
+                                        <th class="text-end">Percentage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in data.by_status %}
+                                    <tr>
+                                        <td><strong>{{ item.status|title }}</strong></td>
+                                        <td class="text-end">{{ item.count }}</td>
+                                        <td class="text-end">
+                                            {% if data.total_cases > 0 %}
+                                                {% widthratio item.count data.total_cases 100 %}%
+                                            {% else %}
+                                                0%
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Priority Breakdown -->
+                        <div class="col-md-6">
+                            <h6 class="mb-3"><strong>By Priority</strong></h6>
+                            <table class="table table-sm table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Priority</th>
+                                        <th class="text-end">Count</th>
+                                        <th class="text-end">Percentage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in data.by_priority %}
+                                    <tr>
+                                        <td>
+                                            {% if item.priority == "high" %}
+                                                <span class="badge bg-danger">{{ item.priority|title }}</span>
+                                            {% elif item.priority == "medium" %}
+                                                <span class="badge bg-warning">{{ item.priority|title }}</span>
+                                            {% else %}
+                                                <span class="badge bg-info">{{ item.priority|title }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">{{ item.count }}</td>
+                                        <td class="text-end">
+                                            {% if data.total_cases > 0 %}
+                                                {% widthratio item.count data.total_cases 100 %}%
+                                            {% else %}
+                                                0%
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Crime Type Breakdown -->
+                    <h6 class="mb-3"><strong>By Crime Type</strong></h6>
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Crime Type</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-end">With Evidence</th>
+                                <th class="text-end">Resolved</th>
+                                <th class="text-end">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in data.by_crime_type %}
+                            <tr>
+                                <td><strong>{{ item.crime_type|title }}</strong></td>
+                                <td class="text-end">{{ item.total }}</td>
+                                <td class="text-end">
+                                    <span class="badge bg-success">{{ item.with_evidence }}</span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-primary">{{ item.resolved }}</span>
+                                </td>
+                                <td class="text-end">
+                                    {% if data.total_cases > 0 %}
+                                        {% widthratio item.total data.total_cases 100 %}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-quaternary {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%) !important;
+    }
+</style>
+{% endblock %}

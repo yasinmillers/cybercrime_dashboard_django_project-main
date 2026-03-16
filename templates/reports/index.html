@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Reports - Cyber Crime Portal{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm hover-card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-file-earmark-text display-4 text-primary"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-primary mb-2">{{ stats.total_complaints }}</h2>
+                    <h5 class="card-title text-muted">Total Cases</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm hover-card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-clock-history display-4 text-warning"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-warning mb-2">{{ stats.pending }}</h2>
+                    <h5 class="card-title text-muted">Pending</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm hover-card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-search display-4 text-info"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-info mb-2">{{ stats.investigating }}</h2>
+                    <h5 class="card-title text-muted">Investigating</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm hover-card h-100">
+                <div class="card-body text-center p-4">
+                    <div class="stat-icon mb-3">
+                        <i class="bi bi-check-circle-fill display-4 text-success"></i>
+                    </div>
+                    <h2 class="display-4 fw-bold text-success mb-2">{{ stats.resolved }}</h2>
+                    <h5 class="card-title text-muted">Resolved</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Reports -->
+    <div class="row g-4">
+        <!-- Daily Cybercrime Report -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-gradient-primary text-white d-flex align-items-center">
+                    <i class="bi bi-calendar3 me-3"></i>
+                    <h5 class="mb-0">Daily Cybercrime Reports</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">Daily breakdown of cybercrime complaints by type over a specified period.</p>
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label small text-muted">Select time period:</label>
+                            <select class="form-select form-select-sm" id="dailyDays">
+                                <option value="7">Last 7 days</option>
+                                <option value="14">Last 14 days</option>
+                                <option value="30">Last 30 days</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <a href="/reports/daily/html/?days=7" class="btn btn-sm btn-primary w-100">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                        </div>
+                        <div class="col-6 dropdown">
+                            <button class="btn btn-sm btn-secondary w-100 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download me-1"></i>Export
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/reports/daily/pdf/?days=7">PDF</a></li>
+                                <li><a class="dropdown-item" href="/reports/daily/csv/?days=7">CSV</a></li>
+                                <li><a class="dropdown-item" href="/reports/daily/excel/?days=7">Excel</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Investigation Progress Report -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-gradient-secondary text-white d-flex align-items-center">
+                    <i class="bi bi-graph-up me-3"></i>
+                    <h5 class="mb-0">Investigation Progress</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">Status, priority breakdown, and average resolution time metrics.</p>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a href="/reports/investigation/html/" class="btn btn-sm btn-primary w-100">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                        </div>
+                        <div class="col-6 dropdown">
+                            <button class="btn btn-sm btn-secondary w-100 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download me-1"></i>Export
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/reports/investigation/pdf/">PDF</a></li>
+                                <li><a class="dropdown-item" href="/reports/investigation/csv/">CSV</a></li>
+                                <li><a class="dropdown-item" href="/reports/investigation/excel/">Excel</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evidence Logs Report -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-gradient-success text-white d-flex align-items-center">
+                    <i class="bi bi-file-earmark-pdf me-3"></i>
+                    <h5 class="mb-0">Evidence Logs</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">Complete evidence tracking including file details, types, and verification status.</p>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a href="/reports/evidence/html/" class="btn btn-sm btn-primary w-100">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                        </div>
+                        <div class="col-6 dropdown">
+                            <button class="btn btn-sm btn-secondary w-100 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download me-1"></i>Export
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/reports/evidence/pdf/">PDF</a></li>
+                                <li><a class="dropdown-item" href="/reports/evidence/csv/">CSV</a></li>
+                                <li><a class="dropdown-item" href="/reports/evidence/excel/">Excel</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Case Statistics Report -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-gradient-primary text-white d-flex align-items-center">
+                    <i class="bi bi-bar-chart me-3"></i>
+                    <h5 class="mb-0">Case Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text text-muted">Comprehensive statistics by status, priority, crime type, and evidence.</p>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a href="/reports/statistics/html/" class="btn btn-sm btn-primary w-100">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                        </div>
+                        <div class="col-6 dropdown">
+                            <button class="btn btn-sm btn-secondary w-100 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-download me-1"></i>Export
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/reports/statistics/pdf/">PDF</a></li>
+                                <li><a class="dropdown-item" href="/reports/statistics/csv/">CSV</a></li>
+                                <li><a class="dropdown-item" href="/reports/statistics/excel/">Excel</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+    .bg-gradient-secondary {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+    }
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+    }
+</style>
+{% endblock %}

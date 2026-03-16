@@ -2,10 +2,9 @@ from django.shortcuts import render,redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.conf import settings
-from .forms import ComplaintForm
+from .forms import ComplaintForm, InvestigatorForm, ForensicReportForm
 from .utils import calculate_hash, get_file_info, get_evidence_type_from_mime, verify_file_integrity
-from .models import Complaint, StatusChange, ForensicReport
-from .forms import InvestigatorForm
+from .models import Complaint, StatusChange, ForensicReport, Notification
 import os
 
 def submit_complaint(request):
@@ -40,6 +39,31 @@ def submit_complaint(request):
             changed_by=None,  # No investigator yet
             notes="Complaint received"
         )
+        
+        # Send notification to all admins about new complaint
+        from apps.accounts.models import User
+        admins = User.objects.filter(is_superuser=True)
+        for admin in admins:
+            Notification.objects.create(
+                complaint=complaint,
+                from_user=request.user,
+                to_user=admin,
+                notification_type='new_complaint',
+                subject=f'New Complaint: {complaint.crime_type} - {complaint.case_id}',
+                message=f'A new cyber crime complaint has been filed by {request.user.username}. Case ID: {complaint.case_id}\n\nTitle: {complaint.title}'
+            )
+            
+            # Send separate notification if evidence was uploaded
+            if complaint.evidence:
+                Notification.objects.create(
+                    complaint=complaint,
+                    from_user=request.user,
+                    to_user=admin,
+                    notification_type='evidence_uploaded',
+                    subject=f'Evidence uploaded for case {complaint.case_id}',
+                    message=f'Evidence file uploaded with the complaint: {complaint.evidence.name}\nFile size: {complaint.evidence_size} bytes\nMIME type: {complaint.evidence_mime_type}'
+                )
+        
         return redirect('dashboard')
 
     return render(request,'complaints/submit.html',{'form':form})
@@ -115,12 +139,26 @@ def complaint_detail(request, case_id):
             changed_by=request.user,
             notes=f"Case assigned to {request.user}"
         )
+        
+        # Send notification to reporter about case assignment
+        Notification.objects.create(
+            complaint=complaint,
+            from_user=request.user,
+            to_user=complaint.reporter,
+            notification_type='case_assigned',
+            subject=f'Your case {complaint.case_id} has been assigned',
+            message=f'Your cyber crime complaint has been assigned to investigator {request.user.first_name or request.user.username}. Investigation is now in progress.'
+        )
+        
         return redirect('complaint_detail', case_id=case_id)
 
     form=InvestigatorForm(request.POST or None, instance=complaint)
     if form.is_valid():
         old_status = complaint.status
+        old_investigator = complaint.investigator
         c = form.save()
+        
+        # Handle status change
         if c.status != old_status:
             StatusChange.objects.create(
                 complaint=c,
@@ -128,6 +166,48 @@ def complaint_detail(request, case_id):
                 changed_by=request.user,
                 notes=f"Status changed from {old_status} to {c.status}"
             )
+            
+            # Send appropriate notification based on status change
+            if c.status == 'investigating':
+                Notification.objects.create(
+                    complaint=c,
+                    from_user=request.user,
+                    to_user=c.reporter,
+                    notification_type='investigation_update',
+                    subject=f'Investigation started on case {c.case_id}',
+                    message=f'Your complaint is now under active investigation by our team.'
+                )
+            elif c.status == 'resolved':
+                Notification.objects.create(
+                    complaint=c,
+                    from_user=request.user,
+                    to_user=c.reporter,
+                    notification_type='complaint_resolved',
+                    subject=f'Your complaint {c.case_id} has been resolved',
+                    message=f'Your cyber crime complaint has been resolved. Investigation complete. You can view details in your dashboard.'
+                )
+        
+        # Handle investigator assignment change
+        if c.investigator != old_investigator and c.investigator:
+            Notification.objects.create(
+                complaint=c,
+                from_user=request.user,
+                to_user=c.reporter,
+                notification_type='case_assigned',
+                subject=f'Case {c.case_id} reassigned to investigator {c.investigator.first_name or c.investigator.username}',
+                message=f'Your case has been assigned to a new investigator for further investigation.'
+            )
+            
+            # Notify new investigator
+            Notification.objects.create(
+                complaint=c,
+                from_user=request.user,
+                to_user=c.investigator,
+                notification_type='case_assigned',
+                subject=f'New case assigned: {c.case_id}',
+                message=f'Case {c.case_id} ({c.crime_type}) has been assigned to you. Reporter: {c.reporter.username}'
+            )
+        
         return redirect('review_list')
 
     return render(request,'complaints/detail.html',{'complaint':complaint,'form':form})
@@ -185,6 +265,30 @@ def upload_forensic_report(request, case_id):
             report.complaint = complaint
             report.uploaded_by = request.user
             report.save()
+            
+            # Send notification to reporter about forensic report upload
+            Notification.objects.create(
+                complaint=complaint,
+                from_user=request.user,
+                to_user=complaint.reporter,
+                notification_type='evidence_uploaded',
+                subject=f'Forensic report uploaded for case {complaint.case_id}',
+                message=f'A forensic analysis report has been uploaded to your case. The investigation team has completed analysis of the evidence.'
+            )
+            
+            # Send notification to admins
+            from apps.accounts.models import User
+            admins = User.objects.filter(is_superuser=True).exclude(id=request.user.id)
+            for admin in admins:
+                Notification.objects.create(
+                    complaint=complaint,
+                    from_user=request.user,
+                    to_user=admin,
+                    notification_type='investigation_update',
+                    subject=f'Forensic report added to case {complaint.case_id}',
+                    message=f'Investigator {request.user.username} has uploaded a forensic report for case {complaint.case_id}.'
+                )
+            
             return redirect('complaint_detail', case_id=case_id)
     else:
         form = ForensicReportForm()
