@@ -15,7 +15,7 @@ class ComplaintForm(ModelForm):
 
     class Meta:
         model = Complaint
-        fields = ['reporter_name', 'reporter_contact', 'crime_type', 'title', 'description', 'incident_datetime', 'evidence_type', 'evidence']
+        fields = ['reporter_name', 'reporter_contact', 'city', 'crime_type', 'title', 'description', 'incident_datetime', 'evidence_type', 'evidence']
 
     def __init__(self, *args, **kwargs):
         # accept `user` kwarg to allow validation against authenticated user's email

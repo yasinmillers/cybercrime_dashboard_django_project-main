@@ -26,6 +26,7 @@ class Complaint(models.Model):
     description=models.TextField()
     reporter_name=models.CharField(max_length=200,blank=True)
     reporter_contact=models.CharField(max_length=200,blank=True)
+    city=models.CharField(max_length=100,blank=True)
     incident_datetime=models.DateTimeField(null=True,blank=True)
     evidence=models.FileField(upload_to='evidence/',blank=True)
     EVIDENCE_TYPES=(

@@ -1,233 +1,264 @@
-{% extends "base.html" %}
-{% block title %}Track Complaint {{ complaint.case_id }} - Cyber Crime Portal{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Track Complaint {{ complaint.case_id
+}} - Cyber Crime Portal{% endblock %} {% block content %}
 <div class="page-header">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h1 class="display-5 fw-bold text-dark mb-2">
-                    <i class="bi bi-graph-up me-3 text-primary"></i>
-                    Track Complaint
-                </h1>
-                <p class="lead text-muted mb-0">Case ID: {{ complaint.case_id }}</p>
-            </div>
-            <div class="col-md-4 text-md-end">
-                <a href="{% url 'my_complaints' %}" class="btn btn-outline-primary">
-                    <i class="bi bi-arrow-left me-1"></i>Back to My Complaints
-                </a>
-            </div>
-        </div>
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h1 class="display-5 fw-bold text-dark mb-2">
+          <i class="bi bi-graph-up me-3 text-primary"></i>
+          Track Complaint
+        </h1>
+        <p class="lead text-muted mb-0">Case ID: {{ complaint.case_id }}</p>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <a href="{% url 'my_complaints' %}" class="btn btn-outline-primary">
+          <i class="bi bi-arrow-left me-1"></i>Back to My Complaints
+        </a>
+      </div>
     </div>
+  </div>
 </div>
 
 <div class="container">
-    <div class="row">
-        <div class="col-lg-8">
-            <!-- Complaint Details -->
-            <div class="content-container mb-4">
-                <div class="d-flex align-items-start mb-3">
-                    <div class="flex-shrink-0 me-3">
-                        {% if complaint.crime_type == 'phishing' %}
-                            <i class="bi bi-envelope-exclamation text-danger display-4"></i>
-                        {% elif complaint.crime_type == 'fraud' %}
-                            <i class="bi bi-cash text-warning display-4"></i>
-                        {% elif complaint.crime_type == 'hacking' %}
-                            <i class="bi bi-key text-dark display-4"></i>
-                        {% else %}
-                            <i class="bi bi-exclamation-triangle text-secondary display-4"></i>
-                        {% endif %}
-                    </div>
-                    <div class="flex-grow-1">
-                        <h3 class="fw-bold mb-2">{{ complaint.title }}</h3>
-                        <p class="text-muted mb-3">{{ complaint.description }}</p>
+  <div class="row">
+    <div class="col-lg-8">
+      <!-- Complaint Details -->
+      <div class="content-container mb-4">
+        <div class="d-flex align-items-start mb-3">
+          <div class="flex-shrink-0 me-3">
+            {% if complaint.crime_type == 'phishing' %}
+            <i class="bi bi-envelope-exclamation text-danger display-4"></i>
+            {% elif complaint.crime_type == 'fraud' %}
+            <i class="bi bi-cash text-warning display-4"></i>
+            {% elif complaint.crime_type == 'hacking' %}
+            <i class="bi bi-key text-dark display-4"></i>
+            {% else %}
+            <i class="bi bi-exclamation-triangle text-secondary display-4"></i>
+            {% endif %}
+          </div>
+          <div class="flex-grow-1">
+            <h3 class="fw-bold mb-2">{{ complaint.title }}</h3>
+            <p class="text-muted mb-3">{{ complaint.description }}</p>
 
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="bg-light p-3 rounded">
-                                    <div class="small text-muted mb-1">Crime Type</div>
-                                    <div class="fw-semibold">{{ complaint.get_crime_type_display }}</div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="bg-light p-3 rounded">
-                                    <div class="small text-muted mb-1">Submitted On</div>
-                                    <div class="fw-semibold">{{ complaint.created_at|date:"F j, Y at g:i A" }}</div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="bg-light p-3 rounded">
-                                    <div class="small text-muted mb-1">Current Status</div>
-                                    <div class="fw-semibold">
-                                        {% if complaint.status == 'pending' %}
-                                            <span class="badge bg-warning fs-6">
-                                                <i class="bi bi-clock me-1"></i>Pending
-                                            </span>
-                                        {% elif complaint.status == 'investigating' %}
-                                            <span class="badge bg-info fs-6">
-                                                <i class="bi bi-search me-1"></i>Investigating
-                                            </span>
-                                        {% elif complaint.status == 'resolved' %}
-                                            <span class="badge bg-success fs-6">
-                                                <i class="bi bi-check-circle me-1"></i>Resolved
-                                            </span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                            {% if complaint.priority %}
-                            <div class="col-md-6">
-                                <div class="bg-light p-3 rounded">
-                                    <div class="small text-muted mb-1">Priority</div>
-                                    <div class="fw-semibold">
-                                        {% if complaint.priority == 'low' %}
-                                            <span class="text-success">Low Priority</span>
-                                        {% elif complaint.priority == 'medium' %}
-                                            <span class="text-warning">Medium Priority</span>
-                                        {% elif complaint.priority == 'high' %}
-                                            <span class="text-orange">High Priority</span>
-                                        {% elif complaint.priority == 'critical' %}
-                                            <span class="text-danger">Critical Priority</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                            {% endif %}
-                        </div>
-                    </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="bg-light p-3 rounded">
+                  <div class="small text-muted mb-1">Crime Type</div>
+                  <div class="fw-semibold">
+                    {{ complaint.get_crime_type_display }}
+                  </div>
                 </div>
-            </div>
-
-            <!-- Status History -->
-            <div class="content-container">
-                <h4 class="fw-bold mb-4">
-                    <i class="bi bi-timeline me-2 text-primary"></i>
-                    Status History
-                </h4>
-
-                {% if status_changes %}
-                    <div class="timeline">
-                        {% for change in status_changes %}
-                        <div class="timeline-item">
-                            <div class="timeline-marker">
-                                {% if change.status == 'pending' %}
-                                    <i class="bi bi-clock text-warning"></i>
-                                {% elif change.status == 'investigating' %}
-                                    <i class="bi bi-search text-info"></i>
-                                {% elif change.status == 'resolved' %}
-                                    <i class="bi bi-check-circle text-success"></i>
-                                {% endif %}
-                            </div>
-                            <div class="timeline-content">
-                                <h6 class="fw-bold mb-1">{{ change.get_status_display }}</h6>
-                                <p class="text-muted small mb-1">{{ change.changed_at|date:"F j, Y at g:i A" }}</p>
-                                {% if change.changed_by %}
-                                    <p class="text-muted small mb-1">Updated by: {{ change.changed_by.get_full_name|default:change.changed_by.username }}</p>
-                                {% endif %}
-                                {% if change.notes %}
-                                    <div class="alert alert-light border small mt-2 mb-0">
-                                        {{ change.notes }}
-                                    </div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="text-center py-4">
-                        <i class="bi bi-info-circle display-4 text-muted mb-3"></i>
-                        <h6 class="text-muted">No Status Updates Yet</h6>
-                        <p class="text-muted small">Your complaint is being processed. Check back later for updates.</p>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-
-        <div class="col-lg-4">
-            <!-- Quick Actions -->
-            <div class="content-container mb-4">
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-lightning me-2 text-warning"></i>
-                    Quick Actions
-                </h5>
-                <div class="d-grid gap-2">
-                    <a href="{% url 'submit_complaint' %}" class="btn btn-primary">
-                        <i class="bi bi-plus-circle me-2"></i>Submit Another Complaint
-                    </a>
-                    <a href="{% url 'my_complaints' %}" class="btn btn-outline-primary">
-                        <i class="bi bi-list-check me-2"></i>View All My Complaints
-                    </a>
-                    {% if complaint.evidence %}
-                    <a href="{{ complaint.evidence.url }}" target="_blank" class="btn btn-outline-info">
-                        <i class="bi bi-file-earmark me-2"></i>View Original Evidence
-                    </a>
+              </div>
+              <div class="col-md-6">
+                <div class="bg-light p-3 rounded">
+                  <div class="small text-muted mb-1">Submitted On</div>
+                  <div class="fw-semibold">
+                    {{ complaint.created_at|date:"F j, Y at g:i A" }}
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="bg-light p-3 rounded">
+                  <div class="small text-muted mb-1">Current Status</div>
+                  <div class="fw-semibold">
+                    {% if complaint.status == 'pending' %}
+                    <span class="badge bg-warning fs-6">
+                      <i class="bi bi-clock me-1"></i>Pending
+                    </span>
+                    {% elif complaint.status == 'investigating' %}
+                    <span class="badge bg-info fs-6">
+                      <i class="bi bi-search me-1"></i>Investigating
+                    </span>
+                    {% elif complaint.status == 'resolved' %}
+                    <span class="badge bg-success fs-6">
+                      <i class="bi bi-check-circle me-1"></i>Resolved
+                    </span>
                     {% endif %}
+                  </div>
                 </div>
-            </div>
-
-            <!-- Contact Information -->
-            <div class="content-container">
-                <h5 class="fw-bold mb-3">
-                    <i class="bi bi-headset me-2 text-success"></i>
-                    Need Help?
-                </h5>
-                <div class="text-center">
-                    <p class="text-muted small mb-3">If you have questions about your complaint, contact our support team.</p>
-                    <div class="d-grid gap-2">
-                        <button class="btn btn-outline-success" onclick="alert('Support contact: support@cybercrimeportal.com')">
-                            <i class="bi bi-envelope me-1"></i>Email Support
-                        </button>
-                        <button class="btn btn-outline-info" onclick="alert('Emergency hotline: 1-800-CYBER-HELP')">
-                            <i class="bi bi-telephone me-1"></i>Emergency Hotline
-                        </button>
-                    </div>
+              </div>
+              {% if complaint.priority %}
+              <div class="col-md-6">
+                <div class="bg-light p-3 rounded">
+                  <div class="small text-muted mb-1">Priority</div>
+                  <div class="fw-semibold">
+                    {% if complaint.priority == 'low' %}
+                    <span class="text-success">Low Priority</span>
+                    {% elif complaint.priority == 'medium' %}
+                    <span class="text-warning">Medium Priority</span>
+                    {% elif complaint.priority == 'high' %}
+                    <span class="text-orange">High Priority</span>
+                    {% elif complaint.priority == 'critical' %}
+                    <span class="text-danger">Critical Priority</span>
+                    {% endif %}
+                  </div>
                 </div>
+              </div>
+              {% endif %} {% if complaint.city %}
+              <div class="col-md-6">
+                <div class="bg-light p-3 rounded">
+                  <div class="small text-muted mb-1">
+                    <i class="bi bi-geo-alt me-1"></i>City
+                  </div>
+                  <div class="fw-semibold">{{ complaint.city }}</div>
+                </div>
+              </div>
+              {% endif %}
             </div>
+          </div>
         </div>
+
+        <!-- Status History -->
+        <div class="content-container">
+          <h4 class="fw-bold mb-4">
+            <i class="bi bi-timeline me-2 text-primary"></i>
+            Status History
+          </h4>
+
+          {% if status_changes %}
+          <div class="timeline">
+            {% for change in status_changes %}
+            <div class="timeline-item">
+              <div class="timeline-marker">
+                {% if change.status == 'pending' %}
+                <i class="bi bi-clock text-warning"></i>
+                {% elif change.status == 'investigating' %}
+                <i class="bi bi-search text-info"></i>
+                {% elif change.status == 'resolved' %}
+                <i class="bi bi-check-circle text-success"></i>
+                {% endif %}
+              </div>
+              <div class="timeline-content">
+                <h6 class="fw-bold mb-1">{{ change.get_status_display }}</h6>
+                <p class="text-muted small mb-1">
+                  {{ change.changed_at|date:"F j, Y at g:i A" }}
+                </p>
+                {% if change.changed_by %}
+                <p class="text-muted small mb-1">
+                  Updated by: {{
+                  change.changed_by.get_full_name|default:change.changed_by.username
+                  }}
+                </p>
+                {% endif %} {% if change.notes %}
+                <div class="alert alert-light border small mt-2 mb-0">
+                  {{ change.notes }}
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-info-circle display-4 text-muted mb-3"></i>
+            <h6 class="text-muted">No Status Updates Yet</h6>
+            <p class="text-muted small">
+              Your complaint is being processed. Check back later for updates.
+            </p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <!-- Quick Actions -->
+        <div class="content-container mb-4">
+          <h5 class="fw-bold mb-3">
+            <i class="bi bi-lightning me-2 text-warning"></i>
+            Quick Actions
+          </h5>
+          <div class="d-grid gap-2">
+            <a href="{% url 'submit_complaint' %}" class="btn btn-primary">
+              <i class="bi bi-plus-circle me-2"></i>Submit Another Complaint
+            </a>
+            <a href="{% url 'my_complaints' %}" class="btn btn-outline-primary">
+              <i class="bi bi-list-check me-2"></i>View All My Complaints
+            </a>
+            {% if complaint.evidence %}
+            <a
+              href="{{ complaint.evidence.url }}"
+              target="_blank"
+              class="btn btn-outline-info"
+            >
+              <i class="bi bi-file-earmark me-2"></i>View Original Evidence
+            </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="content-container">
+          <h5 class="fw-bold mb-3">
+            <i class="bi bi-headset me-2 text-success"></i>
+            Need Help?
+          </h5>
+          <div class="text-center">
+            <p class="text-muted small mb-3">
+              If you have questions about your complaint, contact our support
+              team.
+            </p>
+            <div class="d-grid gap-2">
+              <button
+                class="btn btn-outline-success"
+                onclick="alert('Support contact: support@cybercrimeportal.com')"
+              >
+                <i class="bi bi-envelope me-1"></i>Email Support
+              </button>
+              <button
+                class="btn btn-outline-info"
+                onclick="alert('Emergency hotline: 1-800-CYBER-HELP')"
+              >
+                <i class="bi bi-telephone me-1"></i>Emergency Hotline
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <style>
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 15px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #e9ecef;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .timeline-marker {
+      position: absolute;
+      left: -22px;
+      top: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: white;
+      border: 2px solid #dee2e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timeline-content {
+      background: #f8f9fa;
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+  </style>
+
+  {% endblock %}
 </div>
-
-<style>
-.timeline {
-    position: relative;
-    padding-left: 30px;
-}
-
-.timeline::before {
-    content: '';
-    position: absolute;
-    left: 15px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: #e9ecef;
-}
-
-.timeline-item {
-    position: relative;
-    margin-bottom: 2rem;
-}
-
-.timeline-marker {
-    position: absolute;
-    left: -22px;
-    top: 0;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: white;
-    border: 2px solid #dee2e6;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.timeline-content {
-    background: #f8f9fa;
-    padding: 1rem;
-    border-radius: 8px;
-    border-left: 4px solid #667eea;
-}
-</style>
-
-{% endblock %}
